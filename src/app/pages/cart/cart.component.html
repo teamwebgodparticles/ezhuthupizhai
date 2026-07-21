@@ -1,0 +1,169 @@
+<div class="page-content bg-white">
+    <div class="dz-bnr-inr bg-secondary dz-bnr-inr-md"
+        style="background-image:url(https://ezhuthupizhai.in/wp-content/uploads/2024/03/Banner_3-scaled-1.jpg);">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5">
+                    <div class="dz-bnr-inr-entry text-start">
+                        <h1 class="text-white">Shop Cart</h1>
+                        <nav aria-label="breadcrumb" class="breadcrumb-row">
+                            <ul class="breadcrumb text-white">
+                                <li class="breadcrumb-item"><a href="/home" class="text-white"> Home</a></li>
+                                <li class="breadcrumb-item text-white">Shop Cart</li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <section class="content-inner shop-account">
+        <div class="container">
+            <ng-container *ngIf="(cartItems$ | async) as cartItems">
+                <div class="row" *ngIf="cartItems.length > 0; else emptyCartContent">
+                    <div class="col-lg-8">
+                        <div class="table-responsive bg-light rounded p-3 mb-4">
+                            <table class="table text-black">
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of cartItems">
+                                        <td class="product-item-img">
+                                            <img [src]="item.product.thumbnail_image || 'https://placehold.co/100x100'"
+                                                [alt]="item.product.name">
+                                        </td>
+                                        <td class="product-item-name">{{ item.product.name }}
+                                            <div class="pricingtable-wrapper style-1 p-1 mt-0 border-0"
+                                                *ngIf="item.product.options?.['is_byob_box']">
+                                                <div class="pricingtable-inner mb-4">
+                                                    <div class="pricingtable-list">
+                                                        <ul class="byob-item-list pricingtable-features p-0">
+                                                            <li
+                                                                *ngFor="let itemName of item.product.options?.['selected_item_names']">
+                                                                {{ itemName }}
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="product-item-price">
+                                            &#8377;{{ item.effectivePrice | number:'1.2-2' }}
+                                        </td>
+                                        <td class="product-item-quantity">
+                                            <div
+                                                class="d-flex justify-content-between align-items-center cart-item-controls">
+                                                <div class="quantity-selector">
+                                                    <button class="quantity-button minus" type="button"
+                                                        (click)="decrementQuantity(item.product.id, item.quantity)">
+                                                        <i class="fa-solid fa-minus"></i>
+                                                    </button>
+                                                    <input type="text" [value]="item.quantity"
+                                                        name="quantity_{{item.product.id}}" class="quantity-input"
+                                                        readonly>
+                                                    <button class="quantity-button plus" type="button"
+                                                        (click)="incrementQuantity(item.product.id, item.quantity)">
+                                                        <i class="fa-solid fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="product-item-totle">
+                                            &#8377;{{ (item.effectivePrice * item.quantity) | number:'1.2-2' }}
+                                        </td>
+                                        <td class="product-item-close">
+                                            <a href="javascript:void(0);" (click)="onRemoveItem(item.product.id)">
+                                                <i class="fa-regular fa-trash-can fs-6 text-red"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-lg-6">
+                                <app-coupons></app-coupons>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <h4 class="title mb15">Cart Total</h4>
+                        <div class="cart-detail border-0 p-0">
+                            <div *ngIf="showAlert" class="alert alert-{{alertType}} alert-dismissible fade show"
+                                role="alert">
+                                {{ alertMessage }}
+                                <button type="button" class="btn-close" (click)="resetAlert()"
+                                    aria-label="Close"></button>
+                            </div>
+
+                            <app-delivery-notice></app-delivery-notice>
+                            <div class="save-text mt-2 mb-2 pt-2 pb-2">
+                                <i class="icon feather icon-check-circle"></i>
+                                <span class="m-l10">You will save &#8377;{{ (totalCouponDiscount$ | async) |
+                                    number:'1.2-2'
+                                    }} on this order</span>
+                            </div>
+                            <table class="table table-hover">
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <h6 class="mb-0">Items Total</h6>
+                                        </td>
+                                        <td class="price">
+                                            &#8377;{{ cartTotal$ | async | number:'1.2-2' }}
+                                        </td>
+                                    </tr>
+
+                                    <tr *ngIf="(totalCouponDiscount$ | async)! > 0">
+                                        <td>
+                                            <h6 class="mb-0">Offer (Coupon Applied)</h6>
+                                        </td>
+                                        <td class="price text-success">
+                                            - &#8377;{{ totalCouponDiscount$ | async | number:'1.2-2' }}
+                                        </td>
+                                    </tr>
+
+                                    <tr *ngIf="(totalCouponDiscount$ | async)! > 0">
+                                        <td>
+                                            <h6 class="mb-0">Subtotal</h6>
+                                        </td>
+                                        <td class="price">
+                                            &#8377;{{ subTotalAfterDiscount$ | async | number:'1.2-2' }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <h5 class="mb-0">Final Total</h5>
+                                        </td>
+                                        <td class="price">
+                                            <h5 class="mb-0">&#8377;{{ finalTotal$ | async | number:'1.2-2' }}</h5>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <a href="checkout" class="btn btn-secondary w-100">Checkout</a>
+                        </div>
+                    </div>
+                </div>
+                <ng-template #emptyCartContent>
+                    <div class="row">
+                        <div class="col-12 text-center py-5">
+                            <h4 class="mb-5">Your cart is empty.</h4>
+                            <a routerLink="/shop" class="btn btn-secondary">Continue Shopping</a>
+                        </div>
+                    </div>
+                </ng-template>
+            </ng-container>
+        </div>
+    </section>
+</div>

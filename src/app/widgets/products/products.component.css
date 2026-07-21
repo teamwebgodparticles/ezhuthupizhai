@@ -1,0 +1,34 @@
+.shop-card .dz-content {
+    height: 100% !important;
+    margin-top: 10px;
+}
+
+.quickview-image {
+    object-fit: cover;
+    border-radius: 20px !important;
+}
+
+[class*="icon-bx-"][class*="bg-"] a,
+[class*="icon-bx-"][class*="bg-"] span {
+    color: green !important;
+    font-weight: 500 !important;
+}
+
+
+.dz-media img {
+    aspect-ratio: 1 / 1;
+    display: block;
+}
+
+.stock-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #dc3545;
+    color: #fff;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    z-index: 5;
+}

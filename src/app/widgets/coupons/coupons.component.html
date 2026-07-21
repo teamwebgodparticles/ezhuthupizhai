@@ -1,0 +1,105 @@
+<h5 class="mb-3">Available Coupons For You</h5>
+<div class="row">
+    <ng-container *ngIf="(visibleCouponsWithEligibility$ | async) as couponsDisplay; else noAvailableCoupons">
+        <ng-container *ngIf="couponsDisplay.length > 0; else noAvailableCoupons">
+            <ng-container *ngFor="let couponItem of couponsDisplay">
+                <div class="col-12 col-md-12 col-lg-12">
+                    <div class="mb-3">
+                        <div class="coupon" [ngClass]="{
+            'applied': cartService.isCouponActive(couponItem.coupon.coupon_code),
+            'ineligible': !couponItem.isEligible
+        }" [title]="!couponItem.isEligible ? 'This coupon is not eligible for your current cart.' : ''">
+
+                            <div class="left">
+                                <div class="bg-black rounded-circle">
+                                    <i class="fa-solid fa-percent fa-2xl" style="color: #FFD43B;"></i>
+                                </div>
+                            </div>
+
+                            <div class="center">
+                                <div class="p-3">
+                                    <h2>{{ couponItem.coupon.coupon_code }}</h2>
+                                    <small>
+                                        {{ couponItem.coupon.display_text }}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="right">
+                                <button
+                                    (click)="onApplyOrRemoveCoupon(couponItem.coupon.coupon_code, couponItem.isEligible)"
+                                    [disabled]="!couponItem.isEligible"
+                                    [ngClass]="{'btn-danger': cartService.isCouponActive(couponItem.coupon.coupon_code), 'btn-success': !cartService.isCouponActive(couponItem.coupon.coupon_code)}"
+                                    class="btn"
+                                    [title]="couponItem.isEligible ? (cartService.isCouponActive(couponItem.coupon.coupon_code) ? 'Click to remove this coupon' : 'Click to apply this coupon') : 'This coupon is not eligible for your current cart.'">
+                                    <ng-container *ngIf="cartService.isCouponActive(couponItem.coupon.coupon_code)">
+                                        REMOVE
+                                    </ng-container>
+                                    <ng-container
+                                        *ngIf="!cartService.isCouponActive(couponItem.coupon.coupon_code) && couponItem.isEligible">
+                                        APPLY
+                                    </ng-container>
+                                    <ng-container *ngIf="!couponItem.isEligible">
+                                        INELIGIBLE
+                                    </ng-container>
+                                </button>
+                                <input [id]="'couponCode_' + couponItem.coupon.coupon_code" type="text" readonly
+                                    [value]="couponItem.coupon.coupon_code" class="d-none" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </ng-container>
+    </ng-container>
+    <ng-template #noAvailableCoupons>
+        <div class="col-12">
+            <p class="text-muted mt-2">No special coupons available for you right now.
+            </p>
+        </div>
+    </ng-template>
+</div>
+
+<!-- <div class="col-6">
+        <div *ngIf="showAlert" class="alert alert-{{alertType}} alert-dismissible fade show" role="alert">
+            {{ alertMessage }}
+            <button type="button" class="btn-close" (click)="resetAlert()" aria-label="Close"></button>
+        </div>
+        <ng-container *ngIf="(currentlyAppliedCoupon$ | async) as appliedCoupon; else noAppliedCoupon">
+            <div class="coupon-display-box icon-bx-wraper style-4 m-b10 mt-0 d-block">
+                <div class="coupon-item applied-status">
+                    <div class="coupon-icon">
+                        <i class="fa-solid fa-check-circle text-white"></i>
+                    </div>
+                    <div class="coupon-details">
+                        <p class="text-white oupon-offer-text mb-2">
+                            <ng-container *ngIf="appliedCoupon.discount_type === 'fixed'">
+                                Flat ₹{{ appliedCoupon.discount_value | number:'1.0-0' }} OFF on
+                                Selected product
+                            </ng-container>
+                            <ng-container *ngIf="appliedCoupon.discount_type === 'percentage'">
+                                {{ appliedCoupon.discount_value }}% OFF on Selected product
+                            </ng-container>
+                            <ng-container *ngIf="appliedCoupon.discount_type === 'delivery_free'">
+                                FREE DELIVERY on Selected product
+                            </ng-container>
+                        </p>
+                        <p class="text-white coupon-code-text">
+                            Coupon Code : <span class="text-yellow fw-bold">{{
+                                appliedCoupon.coupon_code }}</span>
+                        </p>
+                    </div>
+                    <div class="coupon-action">
+                        <button type="button" class="btn remove-button"
+                            (click)="onApplyOrRemoveCoupon(appliedCoupon.coupon_code, true)">
+                            <i class="fa-regular fa-trash-can fs-6 text-red"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <ng-template #noAppliedCoupon>
+            <div class="coupon-display-box icon-bx-wraper style-4 m-b10 d-block" style="background-color: #fdd9d9;">
+                <p class="text-center text-muted m-t10">No coupon applied.</p>
+            </div>
+        </ng-template>
+    </div> -->
